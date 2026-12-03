@@ -1,31 +1,27 @@
-# With Three js
+# Jonathan Buso · Low-poly portfolio
 
-This example uses:
+A 3D portfolio built as a small circular sea city inspired by The Venus Project. A box-built character walks between island platforms that each show a project area or interest: web projects, archery, video games, music production and writing.
 
-[`threejs`](https://threejs.org/): A lightweight, 3D library with a default WebGL renderer. The library also provides Canvas 2D, SVG and CSS3D renderers in the examples.
-[`react-three-fiber`](https://github.com/pmndrs/react-three-fiber): A React renderer for Threejs on the web and react-native.
-[`drei`](https://github.com/pmndrs/drei): A growing collection of useful helpers and abstractions for react-three-fiber.
+Everything in the scene is generated in code with [Three.js](https://threejs.org/). No 3D model files are loaded.
 
-## Deploy your own
-
-Deploy the example using [Vercel](https://vercel.com?utm_source=github&utm_medium=readme&utm_campaign=next-example) or preview live with [StackBlitz](https://stackblitz.com/github/vercel/next.js/tree/canary/examples/with-three-js)
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/git/external?repository-url=https://github.com/vercel/next.js/tree/canary/examples/with-three-js&project-name=with-three-js&repository-name=with-three-js)
-
-## How to use
-
-Execute [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) with [npm](https://docs.npmjs.com/cli/init), [Yarn](https://yarnpkg.com/lang/en/docs/cli/create/), or [pnpm](https://pnpm.io) to bootstrap the example:
+## Run it
 
 ```bash
-npx create-next-app --example with-three-js with-three-js-app
+npm install
+npm run dev
 ```
 
-```bash
-yarn create next-app --example with-three-js with-three-js-app
-```
+Then open http://localhost:3000.
 
-```bash
-pnpm create next-app --example with-three-js with-three-js-app
-```
+## Where things live
 
-Deploy it to the cloud with [Vercel](https://vercel.com/new?utm_source=github&utm_medium=readme&utm_campaign=next-example) ([Documentation](https://nextjs.org/docs/deployment)).
+- `components/world/content.js`: all text, links, projects, the book and the SoundCloud profile. Each project becomes a floating screen on the Workshop island.
+- `components/world/World.js`: scene setup, camera, walking and routing, the monorail.
+- `components/world/props.js`: what stands on each island (city core, archery range, studio, library, workshop, game den).
+- `components/world/lowpoly.js`: shared builders for platforms, bridges, domes, turbines and trees.
+- `components/world/character.js`: the character and its poses.
+- `components/Portfolio.js` and `pages/index.css`: the page UI around the 3D view.
+
+## Controls
+
+Click an island, a label or a button to walk there. Drag to orbit, scroll to zoom, and use WASD or the arrow keys to roam.
