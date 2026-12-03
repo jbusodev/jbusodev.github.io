@@ -60,11 +60,16 @@ export class World {
     const w = container.clientWidth;
     const h = container.clientHeight;
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const media = q => typeof window.matchMedia === "function" && window.matchMedia(q).matches;
+    this.reducedMotion = media("(prefers-reduced-motion: reduce)");
+    // Phones and tablets get a lighter renderer: lower resolution and cheaper shadows.
+    this.lowPower = media("(pointer: coarse)") || window.innerWidth < 720;
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: !this.lowPower });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.lowPower ? 1.5 : 2));
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = this.lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
@@ -118,9 +123,13 @@ export class World {
     this.character.root.position.copy(this.charPos);
     this.startActivity("home");
 
-    // Intro: glide in from far away.
+    // Intro: glide in from far away (or start in place if motion is reduced).
     this.camGoal = new THREE.Vector3(0, 5.5, 12.5);
-    this.camSpeed = 0.9;
+    this.camSpeed = this.speed(0.9);
+    if (this.reducedMotion) {
+      this.camera.position.copy(this.controls.target).add(this.camGoal);
+      this.camGoal = null;
+    }
 
     this.applyShadows();
     if (process.env.NODE_ENV !== "production") window.__world = this; // handy for debugging in dev
@@ -136,7 +145,8 @@ export class World {
     const sun = new THREE.DirectionalLight("#fff1d6", 0.95);
     sun.position.set(30, 50, 22);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const shadowSize = this.lowPower ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     const s = sun.shadow.camera;
     s.left = -38;
     s.right = 38;
@@ -452,7 +462,9 @@ export class World {
       const el = document.createElement("button");
       el.className = "island-label";
       el.style.setProperty("--c", def.color);
-      el.innerHTML = `<span class="dot"></span>${def.name}`;
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      el.append(dot, document.createTextNode(def.name));
       el.addEventListener("click", () => this.travelTo(def.id));
       this.labelsRoot.appendChild(el);
       this.labels.push({ el, id: def.id, pos: this.islands[def.id].pos.clone().setY(def.id === "home" ? 13.5 : 7.5) });
@@ -552,7 +564,7 @@ export class World {
     this.stopActivity();
     this.focus = "character";
     this.camGoal = this.cameraOffsetFor(id);
-    this.camSpeed = 1.1;
+    this.camSpeed = this.speed(1.1);
     this.cb.onTravel && this.cb.onTravel(id);
   }
 
@@ -567,10 +579,15 @@ export class World {
     return pts;
   }
 
+  // Camera easing rate; near-instant when the visitor prefers reduced motion.
+  speed(rate) {
+    return this.reducedMotion ? 60 : rate;
+  }
+
   overview() {
     this.focus = "overview";
     this.camGoal = new THREE.Vector3(0, 52, 58);
-    this.camSpeed = 1.4;
+    this.camSpeed = this.speed(1.4);
   }
 
   // Shift the rendered frame left so a side panel does not cover the scene.
@@ -635,7 +652,10 @@ export class World {
 
     const KEYS = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
     this.onKeyDown = e => {
-      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Leave keys alone while reading the panel or the text version, or typing.
+      const t = e.target;
+      if (t && t.closest && t.closest(".panel, .text-version, input, textarea, select, [contenteditable]")) return;
       if (KEYS[e.code]) {
         this.keys.add(KEYS[e.code]);
         e.preventDefault();
