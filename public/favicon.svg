@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f9fd6"/>
+      <stop offset="1" stop-color="#8fd0d8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <ellipse cx="32" cy="50" rx="24" ry="7" fill="#dfe5ea"/>
+  <ellipse cx="32" cy="48" rx="21" ry="5.5" fill="#6cbf55"/>
+  <rect x="29.5" y="12" width="5" height="36" rx="2" fill="#f1f3f5"/>
+  <ellipse cx="32" cy="22" rx="10" ry="2.6" fill="#f1f3f5"/>
+  <ellipse cx="32" cy="23" rx="9.4" ry="1.2" fill="#7ee8fa"/>
+  <ellipse cx="32" cy="32" rx="8" ry="2.2" fill="#f1f3f5"/>
+  <ellipse cx="32" cy="33" rx="7.4" ry="1" fill="#7ee8fa"/>
+  <circle cx="32" cy="11" r="3" fill="#f1f3f5"/>
+  <path d="M17 48a6 6 0 0 1 12 0z" fill="#f1f3f5"/>
+  <path d="M35 48a6 6 0 0 1 12 0z" fill="#f1f3f5"/>
+</svg>
