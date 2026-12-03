@@ -23,7 +23,8 @@ export default class MyDocument extends Document {
     return (
       <Html lang={locale}>
         <Head>
-          <meta httpEquiv="Content-Security-Policy" content={CSP} />
+          {/* Production only: `next dev` needs eval for hot reloading, which this policy blocks. */}
+          {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
           <meta name="referrer" content="strict-origin-when-cross-origin" />
           <meta name="theme-color" content="#4f9fd6" />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
