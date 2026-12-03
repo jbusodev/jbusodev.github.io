@@ -40,4 +40,4 @@ Pushing to `master` runs `.github/workflows/pages.yml`, which builds the static 
 
 ## Controls
 
-Click an island, a label or a button to walk there. Drag to orbit, scroll to zoom, and use WASD or the arrow keys to roam. A skip link opens a text-only version of the whole portfolio.
+The menu buttons and floating labels beam the character straight to an island (instant with reduced motion). Clicking an island in the scene walks there across the bridges; trips are sped up to take at most about 3 seconds. Drag to orbit, scroll to zoom, and use WASD or the arrow keys to roam. A skip link opens a text-only version of the whole portfolio.

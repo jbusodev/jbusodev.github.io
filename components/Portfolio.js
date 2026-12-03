@@ -58,7 +58,8 @@ export default function Portfolio({ content }) {
     if (worldRef.current) worldRef.current.setPanelInset(panelOpen ? 400 : 0);
   }, [panelOpen, ready]);
 
-  const go = useCallback(id => worldRef.current && worldRef.current.travelTo(id), []);
+  // Menu buttons fast-travel; clicking an island in the scene still walks there.
+  const go = useCallback(id => worldRef.current && worldRef.current.travelTo(id, { fast: true }), []);
 
   const selectProject = i => {
     setProject(i);

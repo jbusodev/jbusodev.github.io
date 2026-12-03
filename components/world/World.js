@@ -32,6 +32,11 @@ const HUB_R = 7.5;
 const ISLAND_R = 6.5;
 const DIST = 23;
 const WALK_SPEED = 6.5;
+// Walking trips are sped up so none takes longer than this (in seconds).
+const MAX_WALK_SECONDS = 3;
+// Fast travel: shrink into a light beam, then reappear at the destination.
+const BEAM_OUT = 0.22;
+const BEAM_IN = 0.32;
 const ROAM_SPEED = 5;
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -117,6 +122,7 @@ export class World {
 
     this.character = new Character();
     this.scene.add(this.character.root);
+    this.buildBeam();
     const home = this.islands.home;
     this.charPos = home.stand.clone();
     this.charYaw = home.standYaw;
@@ -140,6 +146,38 @@ export class World {
   // -------------------------------------------------------------------------
   // Construction
   // -------------------------------------------------------------------------
+  // Light column + ring used by fast travel.
+  buildBeam() {
+    const beam = new THREE.Group();
+    const columnMat = new THREE.MeshBasicMaterial({
+      color: GLASS,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 3.2, 16, 1, true), columnMat);
+    column.position.y = 1.6;
+    const ringMat = new THREE.MeshBasicMaterial({ color: GLASS, transparent: true, opacity: 0, depthWrite: false });
+    const ringGeo = new THREE.TorusGeometry(0.8, 0.06, 4, 32);
+    ringGeo.rotateX(Math.PI / 2);
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.y = 0.05;
+    beam.add(column, ring);
+    beam.traverse(o => (o.userData.noShadow = true));
+    beam.visible = false;
+    // set(progress, intensity): grow the ring and fade the column.
+    beam.userData.set = (k, intensity) => {
+      columnMat.opacity = 0.55 * Math.sin(Math.PI * Math.min(1, k)) * intensity + 0.15 * intensity;
+      ringMat.opacity = 0.9 * intensity;
+      ring.scale.setScalar(0.6 + k * 1.2);
+      column.scale.set(1 - k * 0.5, 1, 1 - k * 0.5);
+    };
+    this.scene.add(beam);
+    this.beam = beam;
+  }
+
   buildLights() {
     this.scene.add(new THREE.HemisphereLight("#cfe8ff", "#6a8f4e", 0.65));
     const sun = new THREE.DirectionalLight("#fff1d6", 0.95);
@@ -465,7 +503,7 @@ export class World {
       const dot = document.createElement("span");
       dot.className = "dot";
       el.append(dot, document.createTextNode(def.name));
-      el.addEventListener("click", () => this.travelTo(def.id));
+      el.addEventListener("click", () => this.travelTo(def.id, { fast: true }));
       this.labelsRoot.appendChild(el);
       this.labels.push({ el, id: def.id, pos: this.islands[def.id].pos.clone().setY(def.id === "home" ? 13.5 : 7.5) });
     }
@@ -533,10 +571,16 @@ export class World {
   // -------------------------------------------------------------------------
   // Public API
   // -------------------------------------------------------------------------
-  travelTo(id) {
+  // fast: beam straight there (menu buttons, labels). Otherwise walk the
+  // bridges, sped up so the trip never takes more than a few seconds.
+  travelTo(id, { fast = false } = {}) {
     const dest = this.islands[id];
     if (!dest) return;
     const where = this.locate(this.charPos) || { type: "island", id: "home" };
+    if (fast && !(where.type === "island" && where.id === id)) {
+      this.beamTo(id);
+      return;
+    }
     const pts = [];
     if (where.type === "island" && where.id === id) {
       pts.push(dest.stand);
@@ -561,11 +605,78 @@ export class World {
     }
     this.path = pts.map(p => p.clone());
     this.pathDest = id;
+    let length = 0;
+    let prev = this.charPos;
+    for (const p of this.path) {
+      length += Math.hypot(p.x - prev.x, p.z - prev.z);
+      prev = p;
+    }
+    this.walkSpeed = Math.max(WALK_SPEED, length / MAX_WALK_SECONDS);
+    this.teleport = null;
+    this.character.root.scale.setScalar(1);
     this.stopActivity();
     this.focus = "character";
     this.camGoal = this.cameraOffsetFor(id);
     this.camSpeed = this.speed(1.1);
     this.cb.onTravel && this.cb.onTravel(id);
+  }
+
+  beamTo(id) {
+    const dest = this.islands[id];
+    this.path = [];
+    this.pathDest = null;
+    this.stopActivity();
+    this.focus = "character";
+    this.camGoal = this.cameraOffsetFor(id);
+    this.camSpeed = this.speed(2.6);
+    this.cb.onTravel && this.cb.onTravel(id);
+    if (this.reducedMotion) {
+      this.charPos.copy(dest.stand);
+      this.charYaw = this.targetYaw = dest.standYaw;
+      this.startActivity(id);
+      this.cb.onArrive && this.cb.onArrive(id);
+      return;
+    }
+    this.teleport = { id, phase: "out", t: 0 };
+    this.beam.position.set(this.charPos.x, this.heightAt(this.charPos.x, this.charPos.z), this.charPos.z);
+    this.beam.visible = true;
+  }
+
+  updateBeam(dt) {
+    const tp = this.teleport;
+    tp.t += dt;
+    const root = this.character.root;
+    const fx = this.beam.userData;
+    if (tp.phase === "out") {
+      const k = Math.min(1, tp.t / BEAM_OUT);
+      const s = 1 - k * k;
+      root.scale.set(s, 1 + k * 0.6, s);
+      root.rotation.y = this.charYaw + k * 4;
+      fx.set(k, 1 - k * 0.3);
+      if (k >= 1) {
+        const dest = this.islands[tp.id];
+        this.charPos.copy(dest.stand);
+        this.charYaw = this.targetYaw = dest.standYaw;
+        this.beam.position.set(dest.stand.x, this.heightAt(dest.stand.x, dest.stand.z), dest.stand.z);
+        tp.phase = "in";
+        tp.t = 0;
+      }
+      return true;
+    }
+    const k = Math.min(1, tp.t / BEAM_IN);
+    const back = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); // ease-out with a small overshoot
+    root.scale.set(back, 1 + (1 - k) * 0.6, back);
+    root.rotation.y = this.charYaw - (1 - k) * 4;
+    fx.set(1 - k, 1 - k);
+    if (k >= 1) {
+      root.scale.setScalar(1);
+      this.beam.visible = false;
+      const id = tp.id;
+      this.teleport = null;
+      this.startActivity(id);
+      this.cb.onArrive && this.cb.onArrive(id);
+    }
+    return true;
   }
 
   ringPath(from, to) {
@@ -777,7 +888,9 @@ export class World {
 
     // Free roam with the keyboard, relative to the camera.
     const k = this.keys;
-    if (k.size) {
+    if (this.teleport) {
+      this.updateBeam(dt);
+    } else if (k.size) {
       const fwd = new THREE.Vector3();
       this.camera.getWorldDirection(fwd);
       fwd.y = 0;
@@ -808,7 +921,8 @@ export class World {
       }
     } else if (this.path.length) {
       // Follow travel waypoints.
-      let step = WALK_SPEED * dt;
+      const walkSpeed = this.walkSpeed || WALK_SPEED;
+      let step = walkSpeed * dt;
       while (step > 0 && this.path.length) {
         const next = this.path[0];
         const dx = next.x - pos.x;
@@ -827,7 +941,7 @@ export class World {
         }
       }
       moving = this.path.length > 0;
-      speed = 1.05;
+      speed = Math.min(2.4, 1.05 * (walkSpeed / WALK_SPEED));
       if (!this.path.length && this.pathDest) {
         const id = this.pathDest;
         this.pathDest = null;
@@ -845,6 +959,7 @@ export class World {
             this.idleNear = 0;
             this.path = [rec.stand.clone()];
             this.pathDest = z.id;
+            this.walkSpeed = WALK_SPEED;
           }
         } else this.idleNear = 0;
       }
@@ -856,7 +971,7 @@ export class World {
       this.charYaw += shortestAngle(this.targetYaw - this.charYaw) * (1 - Math.exp(-dt * 12));
     }
     this.character.root.position.copy(pos);
-    this.character.root.rotation.y = this.charYaw;
+    if (!this.teleport) this.character.root.rotation.y = this.charYaw;
     this.character.update(dt, { moving, speed, beat: ((t * 104) / 60) % 1 });
 
     const z = this.locate(pos);
