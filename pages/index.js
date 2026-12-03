@@ -1,15 +1,10 @@
-import Head from "next/head";
-import Portfolio from "components/Portfolio";
+import Page from "components/Page";
+import { DEFAULT_LOCALE } from "i18n";
 
-export default function IndexPage() {
-  return (
-    <>
-      <Head>
-        <title>Jonathan Buso · Low-poly portfolio</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="A hand-built low-poly archipelago: projects, archery, music production and writing." />
-      </Head>
-      <Portfolio />
-    </>
-  );
+export default function IndexPage({ locale }) {
+  return <Page locale={locale} />;
+}
+
+export function getStaticProps() {
+  return { props: { locale: DEFAULT_LOCALE } };
 }
