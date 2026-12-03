@@ -10,6 +10,22 @@ const en = {
     tagline: "Welcome to my little sea city. Every island holds something I care about.",
   },
   ui: {
+    controls: {
+      title: "How to explore",
+      drag: "Drag",
+      dragText: "rotate the view",
+      scroll: "Scroll",
+      pinch: "Pinch",
+      scrollText: "zoom in and out",
+      or: "or",
+      arrows: "arrow keys",
+      keysText: "walk around freely",
+      click: "Click an island",
+      tap: "Tap an island",
+      clickText: "walk there across the bridges",
+      menu: "Menu buttons",
+      menuText: "jump straight to an island",
+    },
     overview: "Overview",
     links: { github: "GitHub", linkedin: "LinkedIn", email: "Email" },
     language: "Language",
@@ -39,7 +55,6 @@ const en = {
         "A passionate, self-starting web developer and problem solver. I love contributing to exciting, meaningful projects and I have a strong eye for detail. Music production and behaviorism are passions too: they taught me to manage my time and turn ideas into finished products.",
       body: [
         "This world is built entirely in code: no 3D models were imported. Every dome, bridge and limb is generated with Three.js.",
-        "Walk across the bridges to visit each island, or use the buttons below. Drag to orbit, scroll to zoom, and use WASD or the arrow keys to roam.",
       ],
     },
     projects: {

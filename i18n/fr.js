@@ -10,6 +10,22 @@ const fr = {
     tagline: "Bienvenue dans ma petite ville marine. Chaque île abrite quelque chose qui me tient à cœur.",
   },
   ui: {
+    controls: {
+      title: "Comment explorer",
+      drag: "Glisser",
+      dragText: "faire pivoter la vue",
+      scroll: "Molette",
+      pinch: "Pincer",
+      scrollText: "zoomer et dézoomer",
+      or: "ou",
+      arrows: "flèches",
+      keysText: "se déplacer librement",
+      click: "Cliquer sur une île",
+      tap: "Toucher une île",
+      clickText: "s'y rendre en traversant les ponts",
+      menu: "Boutons du menu",
+      menuText: "se téléporter directement sur une île",
+    },
     overview: "Vue d'ensemble",
     links: { github: "GitHub", linkedin: "LinkedIn", email: "E-mail" },
     language: "Langue",
@@ -39,7 +55,6 @@ const fr = {
         "Développeur web passionné et autonome, j'aime résoudre des problèmes et contribuer à des projets stimulants qui ont du sens, avec un vrai souci du détail. La production musicale et le behaviorisme sont aussi des passions : ils m'ont appris à gérer mon temps et à transformer des idées en produits finis.",
       body: [
         "Ce monde est entièrement construit en code : aucun modèle 3D n'a été importé. Chaque dôme, chaque pont et chaque membre est généré avec Three.js.",
-        "Traversez les ponts pour visiter chaque île, ou utilisez les boutons ci-dessous. Glissez pour pivoter, utilisez la molette pour zoomer et WASD ou les flèches pour vous déplacer.",
       ],
     },
     projects: {

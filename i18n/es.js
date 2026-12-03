@@ -10,6 +10,22 @@ const es = {
     tagline: "Bienvenido a mi pequeña ciudad marina. Cada isla guarda algo que me importa.",
   },
   ui: {
+    controls: {
+      title: "Cómo explorar",
+      drag: "Arrastrar",
+      dragText: "girar la vista",
+      scroll: "Rueda",
+      pinch: "Pellizcar",
+      scrollText: "acercar y alejar",
+      or: "o",
+      arrows: "flechas",
+      keysText: "moverte libremente",
+      click: "Clic en una isla",
+      tap: "Toca una isla",
+      clickText: "ir caminando por los puentes",
+      menu: "Botones del menú",
+      menuText: "saltar directamente a una isla",
+    },
     overview: "Vista general",
     links: { github: "GitHub", linkedin: "LinkedIn", email: "Correo" },
     language: "Idioma",
@@ -39,7 +55,6 @@ const es = {
         "Soy un desarrollador web apasionado y proactivo, y me encanta resolver problemas. Disfruto contribuyendo a proyectos interesantes y con sentido, y tengo buen ojo para los detalles. La producción musical y el conductismo también son pasiones mías: me enseñaron a gestionar mi tiempo y a convertir ideas en productos terminados.",
       body: [
         "Este mundo está construido íntegramente con código: no se importó ningún modelo 3D. Cada cúpula, cada puente y cada extremidad se genera con Three.js.",
-        "Cruza los puentes para visitar cada isla o usa los botones de abajo. Arrastra para girar, usa la rueda para hacer zoom y WASD o las flechas para moverte.",
       ],
     },
     projects: {

@@ -10,6 +10,22 @@ const de = {
     tagline: "Willkommen in meiner kleinen Meeresstadt. Jede Insel steht für etwas, das mir am Herzen liegt.",
   },
   ui: {
+    controls: {
+      title: "So erkunden Sie die Stadt",
+      drag: "Ziehen",
+      dragText: "Ansicht drehen",
+      scroll: "Mausrad",
+      pinch: "Zwei Finger",
+      scrollText: "hinein- und herauszoomen",
+      or: "oder",
+      arrows: "Pfeiltasten",
+      keysText: "frei herumlaufen",
+      click: "Insel anklicken",
+      tap: "Insel antippen",
+      clickText: "über die Brücken hinlaufen",
+      menu: "Menü-Schaltflächen",
+      menuText: "direkt zu einer Insel springen",
+    },
     overview: "Übersicht",
     links: { github: "GitHub", linkedin: "LinkedIn", email: "E-Mail" },
     language: "Sprache",
@@ -39,7 +55,6 @@ const de = {
         "Ich bin ein leidenschaftlicher, eigeninitiativer Webentwickler und Problemlöser. Ich arbeite gern an spannenden, sinnvollen Projekten und habe ein gutes Auge fürs Detail. Musikproduktion und Behaviorismus sind ebenfalls Leidenschaften von mir: Sie haben mich gelehrt, meine Zeit einzuteilen und Ideen in fertige Produkte zu verwandeln.",
       body: [
         "Diese Welt ist komplett in Code gebaut: Es wurden keine 3D-Modelle importiert. Jede Kuppel, jede Brücke und jedes Körperteil entsteht mit Three.js.",
-        "Überqueren Sie die Brücken, um jede Insel zu besuchen, oder nutzen Sie die Schaltflächen unten. Ziehen zum Drehen, Scrollen zum Zoomen, WASD oder Pfeiltasten zum Bewegen.",
       ],
     },
     projects: {

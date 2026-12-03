@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { LOCALES, LOCALE_NAMES, localePath, format } from "i18n";
+import Controls from "./Controls";
 
 export default function Portfolio({ content }) {
   const { profile, islands, ui, locale } = content;
@@ -146,6 +147,7 @@ export default function Portfolio({ content }) {
         <span className="eyebrow">{info.name}</span>
         <h2 id="panel-title">{info.title}</h2>
         <p className="intro">{info.id === "home" ? profile.tagline : info.intro}</p>
+        {info.id === "home" && <Controls t={ui.controls} />}
         {info.id === "home" && <p>{info.intro}</p>}
         {info.body && info.body.map((b, i) => <p key={i}>{b}</p>)}
 
